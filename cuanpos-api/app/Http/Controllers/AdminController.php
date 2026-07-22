@@ -9,6 +9,67 @@ use Illuminate\Http\Request;
 
 class AdminController extends Controller
 {
+    // --- KELOLA KASIR / STAFF ---
+    public function indexKasir() {
+        $kasir = \App\Models\User::where('role', 'kasir')
+            ->select('id', 'name', 'email', 'pin', 'created_at')
+            ->orderBy('name', 'asc')
+            ->get();
+
+        return response()->json(['data' => $kasir]);
+    }
+
+    public function storeKasir(Request $request) {
+        $validated = $request->validate([
+            'name' => 'required|string|max:255',
+            'email' => 'required|email|unique:users,email',
+            'pin' => 'required|string|size:4|unique:users,pin',
+        ]);
+
+        $kasir = \App\Models\User::create([
+            'name' => $validated['name'],
+            'email' => $validated['email'],
+            'password' => bcrypt('password123'), // Default password jika kasir butuh login via email kelak
+            'pin' => $validated['pin'],
+            'role' => 'kasir',
+        ]);
+
+        return response()->json([
+            'message' => 'Kasir berhasil ditambahkan',
+            'data' => $kasir
+        ], 201);
+    }
+
+    public function updateKasir(Request $request, $id) {
+    $kasir = \App\Models\User::where('role', 'kasir')->find($id);
+    if (!$kasir) {
+        return response()->json(['message' => 'Kasir tidak ditemukan'], 404);
+    }
+
+    $validated = $request->validate([
+        'name' => 'sometimes|string|max:255',
+        'email' => 'sometimes|email|unique:users,email,' . $id,
+        'pin' => 'sometimes|string|size:4|unique:users,pin,' . $id,
+    ]);
+
+    $kasir->update($validated);
+
+    return response()->json([
+        'message' => 'Data kasir berhasil diperbarui',
+        'data' => $kasir
+    ]);
+}
+
+    public function deleteKasir($id) {
+        $kasir = \App\Models\User::where('role', 'kasir')->find($id);
+        if (!$kasir) {
+            return response()->json(['message' => 'Kasir tidak ditemukan'], 404);
+        }
+
+        $kasir->delete();
+        return response()->json(['message' => 'Akun kasir berhasil dihapus']);
+    }
+
     // --- KELOLA PRODUK ---
     public function storeProduct(Request $request) {
         $validated = $request->validate([

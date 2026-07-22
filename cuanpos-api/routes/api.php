@@ -48,5 +48,11 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::put('/transactions/{id}/approve-void', [AdminController::class, 'voidTransaction']);
         Route::put('/transactions/{id}/reject-void', [AdminController::class, 'rejectVoid']);
         Route::get('/transactions', [AdminController::class, 'getPendingVoid']);
-    });
+
+        // Kelola Kasir
+        Route::get('/kasir', [AdminController::class, 'indexKasir']);
+        Route::post('/kasir', [AdminController::class, 'storeKasir']);
+        Route::put('/kasir/{id}', [AdminController::class, 'updateKasir']);
+        Route::delete('/kasir/{id}', [AdminController::class, 'deleteKasir']);
+        });
 });
